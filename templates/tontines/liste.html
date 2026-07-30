@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Tontines - CSCP{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Messages d'alerte (succès, erreur) -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-success fw-bold mb-0">Mes Tontines</h2>
+            <p class="text-muted small mb-0">Tontines que vous gérez ou auxquelles vous participez</p>
+        </div>
+        <a href="{% url 'tontines:tontine_create' %}" class="btn btn-success shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Créer une tontine
+        </a>
+    </div>
+
+    {% if tontines %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for tontine in tontines %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 position-relative">
+                    <div class="card-body d-flex flex-column">
+                        
+                        <!-- Badges Header -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-secondary">{{ tontine.code_tontine }}</span>
+                            <span class="badge {% if tontine.statut == 'ACTIVE' %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ tontine.get_statut_display }}
+                            </span>
+                        </div>
+
+                        <!-- Nom & Ville -->
+                        <h5 class="card-title text-success fw-bold">{{ tontine.nom }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted small">
+                            <i class="bi bi-geo-alt"></i> {{ tontine.ville }}
+                        </h6>
+
+                        <p class="card-text text-secondary flex-grow-1">
+                            {{ tontine.description|default:"Aucune description."|truncatewords:15 }}
+                        </p>
+
+                        <!-- Nombre de membres inscrits -->
+                        <div class="mb-3">
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-people-fill text-success me-1"></i> {{ tontine.membres.count }} membre(s)
+                            </span>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex gap-2 mb-3">
+                            <a href="{% url 'tontines:detail_tontine' tontine.id %}" class="btn btn-sm btn-outline-success flex-grow-1 fw-semibold">
+                                <i class="bi bi-eye me-1"></i> Gérer la tontine
+                            </a>
+                            
+                            {% if tontine.gestionnaire == request.user %}
+                                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addMemberModal{{ tontine.id }}" title="Ajouter un membre">
+                                    <i class="bi bi-person-plus-fill"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Footer Carte -->
+                        <div class="border-top pt-2 mt-auto d-flex justify-content-between align-items-center small text-muted">
+                            <div>
+                                {% if tontine.gestionnaire == request.user %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Gestionnaire</span>
+                                {% else %}
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle">Membre</span>
+                                {% endif %}
+                            </div>
+                            <span>Créée le {{ tontine.date_creation|date:"d/m/Y" }}</span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL D'AJOUT DE MEMBRE (Spécifique à chaque tontine) -->
+            {% if tontine.gestionnaire == request.user %}
+            <div class="modal fade" id="addMemberModal{{ tontine.id }}" tabindex="-1" aria-labelledby="addMemberModalLabel{{ tontine.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title fw-bold" id="addMemberModalLabel{{ tontine.id }}">
+                                Ajouter un membre à {{ tontine.nom }}
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <!-- Navigation par onglets -->
+                            <ul class="nav nav-pills nav-fill mb-3" id="memberTab{{ tontine.id }}" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active btn-sm fw-semibold" id="exist-tab{{ tontine.id }}" data-bs-toggle="tab" data-bs-target="#exist-user{{ tontine.id }}" type="button" role="tab">
+                                        <i class="bi bi-search me-1"></i> Membre existant
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm fw-semibold" id="new-tab{{ tontine.id }}" data-bs-toggle="tab" data-bs-target="#new-user{{ tontine.id }}" type="button" role="tab">
+                                        <i class="bi bi-person-plus me-1"></i> Nouveau membre
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content" id="memberTabContent{{ tontine.id }}">
+                                
+                                <!-- ONGLET 1 : Membre existant -->
+                                <div class="tab-pane fade show active" id="exist-user{{ tontine.id }}" role="tabpanel">
+                                    <form action="{% url 'tontines:creer_et_ajouter_membre' tontine.id %}" method="post">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted small fw-bold">Identifiant, Email ou Téléphone</label>
+                                            <input type="text" name="identifiant" class="form-control" placeholder="ex: jean_dupont ou +257..." required>
+                                            <div class="form-text small">Recherchez un utilisateur déjà inscrit sur la plateforme.</div>
+                                        </div>
+                                        <div class="d-flex justify-content-end gap-2 mt-4">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                                            <button type="submit" class="btn btn-success fw-bold px-4">
+                                                <i class="bi bi-check-lg me-1"></i> Ajouter
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- ONGLET 2 : Créer un nouvel utilisateur -->
+                                <div class="tab-pane fade" id="new-user{{ tontine.id }}" role="tabpanel">
+                                    <form action="{% url 'tontines:creer_et_ajouter_membre' tontine.id %}" method="post">
+                                        {% csrf_token %}
+                                        
+                                        <div class="mb-2">
+                                            <label class="form-label text-muted small fw-bold">Nom d'utilisateur (Identifiant)</label>
+                                            <input type="text" name="username" class="form-control" placeholder="ex: jean_dupont" required>
+                                        </div>
+
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-6">
+                                                <label class="form-label text-muted small fw-bold">Prénom</label>
+                                                <input type="text" name="first_name" class="form-control" required>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label text-muted small fw-bold">Nom</label>
+                                                <input type="text" name="last_name" class="form-control" required>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-2">
+                                            <label class="form-label text-muted small fw-bold">Adresse Email</label>
+                                            <input type="email" name="email" class="form-control" placeholder="exemple@email.com">
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted small fw-bold">Numéro de téléphone</label>
+                                            <input type="text" name="telephone" class="form-control" placeholder="+257 ...">
+                                        </div>
+
+                                        <div class="alert alert-info py-2 small">
+                                            <i class="bi bi-info-circle me-1"></i> Le mot de passe temporaire sera : <code>Password123!</code>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end gap-2 mt-3">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                                            <button type="submit" class="btn btn-success fw-bold px-4">
+                                                <i class="bi bi-check-lg me-1"></i> Créer et ajouter
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm p-5 text-center mt-4">
+            <h4 class="text-muted fw-bold">Aucune tontine trouvée</h4>
+            <p class="text-secondary small">Vous n'avez pas encore créé ou rejoint de tontine.</p>
+            <div class="mt-2">
+                <a href="{% url 'tontines:tontine_create' %}" class="btn btn-outline-success">Créer votre première tontine</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

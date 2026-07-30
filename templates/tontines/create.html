@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Nouvelle Tontine - CSCP{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-lg-8 col-md-10">
+        <!-- Carte principale -->
+        <div class="card shadow border-0 rounded-3">
+
+            <!-- En-tête de la carte -->
+            <div class="card-header bg-success text-white p-4 rounded-top-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 50px;">
+                        <i class="bi bi-wallet2 fs-3 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 fw-bold">Créer une nouvelle tontine</h3>
+                        <p class="mb-0 text-white-50 small">Remplissez les informations ci-dessous pour démarrer une
+                            tontine.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- 📍 EMPLACEMENT DU BOUTON DE RETOUR ICI -->
+    <div class="mb-3">
+        <a href="{% url 'tontines:tontines_list' %}" class="text-decoration-none text-success fw-semibold small">
+            <i class="bi bi-arrow-left me-1"></i> Retour à mes tontines
+        </a>
+    </div>
+            <!-- Corps du formulaire -->
+            <div class="card-body p-4 p-md-5">
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <!-- Nom de la tontine -->
+                        <div class="col-md-6">
+                            <label for="{{ form.nom.id_for_label }}" class="form-label fw-bold">
+                                {{ form.nom.label }} <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="{{ form.nom.name }}" id="{{ form.nom.id_for_label }}"
+                                value="{{ form.nom.value|default:'' }}"
+                                class="form-control form-control-lg {% if form.nom.errors %}is-invalid{% endif %}"
+                                placeholder="Ex: Tontine Solidarité" required>
+                            {% for error in form.nom.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Code de la tontine -->
+                        <div class="col-md-6">
+                            <label for="{{ form.code_tontine.id_for_label }}" class="form-label fw-bold">
+                                {{ form.code_tontine.label }} <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="{{ form.code_tontine.name }}"
+                                id="{{ form.code_tontine.id_for_label }}"
+                                value="{{ form.code_tontine.value|default:'' }}"
+                                class="form-control form-control-lg {% if form.code_tontine.errors %}is-invalid{% endif %}"
+                                placeholder="Ex: TNT-2026-01" required>
+                            {% for error in form.code_tontine.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Ville -->
+                        <div class="col-md-6">
+                            <label for="{{ form.ville.id_for_label }}" class="form-label fw-bold">
+                                {{ form.ville.label }}
+                            </label>
+                            <input type="text" name="{{ form.ville.name }}" id="{{ form.ville.id_for_label }}"
+                                value="{{ form.ville.value|default:'Uvira-RDC' }}"
+                                class="form-control {% if form.ville.errors %}is-invalid{% endif %}"
+                                placeholder="Ex: Uvira-RDC">
+                            {% for error in form.ville.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Statut -->
+                        <div class="col-md-6">
+                            <label for="{{ form.statut.id_for_label }}" class="form-label fw-bold">
+                                {{ form.statut.label }}
+                            </label>
+                            <select name="{{ form.statut.name }}" id="{{ form.statut.id_for_label }}"
+                                class="form-select {% if form.statut.errors %}is-invalid{% endif %}">
+                                {% for value, label in form.statut.field.choices %}
+                                <option value="{{ value }}" {% if form.statut.value == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% for error in form.statut.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">
+                                {{ form.description.label }}
+                            </label>
+                            <textarea name="{{ form.description.name }}" id="{{ form.description.id_for_label }}"
+                                rows="3" class="form-control {% if form.description.errors %}is-invalid{% endif %}"
+                                placeholder="Expliquez brièvement l'objectif de cette tontine...">{{ form.description.value|default:'' }}</textarea>
+                            {% for error in form.description.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Actions / Boutons -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a href="{% url 'tontines:tontines_list' %}" class="btn btn-outline-secondary px-4">
+                            Annuler
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm fw-bold">
+                            Enregistrer la tontine
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

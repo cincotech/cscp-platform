@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %} {# Active la mise en forme automatique des nombres (ex: 15 000 000) #}
+
+{% block title %}Accueil | CSCP - Community Savings & Credit Platform{% endblock %}
+
+{% block content %}
+<!-- Section Hero Banner -->
+<div class="row align-items-center py-5 bg-white rounded-3 shadow-sm mb-5 px-4 border">
+    <div class="col-lg-7 mb-4 mb-lg-0">
+        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 mb-3 rounded-pill fs-6">
+            <i class="bi bi-shield-check me-1"></i> Épargne & Crédit Communautaire
+        </span>
+        <h1 class="display-4 fw-bold text-dark mb-3">
+            Digitalisez et sécurisez la gestion de vos tontines
+        </h1>
+        <p class="lead text-secondary mb-4">
+            CSCP offre aux communautés une plateforme moderne, transparente et autonome pour la collecte des cotisations, le suivi des cycles d'épargne et la gestion des crédits.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+            {% if user.is_authenticated %}
+                <a href="{% url 'tontines:tontines_list' %}" class="btn btn-brand-success btn-lg px-4 shadow-sm">
+                    <i class="bi bi-wallet2 me-2"></i> Accéder à mes tontines
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-brand-success btn-lg px-4 shadow-sm">
+                    <i class="bi bi-person-plus me-2"></i> Créer un compte
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Connexion
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-5 text-center">
+        <!-- Illustration / Visuel explicatif -->
+        <div class="p-4 bg-light rounded-4 border d-inline-block shadow-sm w-100">
+            <i class="bi bi-piggy-bank text-success display-1 mb-3 d-block"></i>
+            <h5 class="fw-bold text-dark mb-2">Inclusion & Souveraineté Financière</h5>
+            <p class="text-muted small mb-0">
+                Un outil conçu pour simplifier la gestion collective sans dépendance aux infrastructures lourdes.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION : Statistiques d'Impact Dynamiques -->
+<!-- ========================================== -->
+<div class="row g-3 mb-5 text-center">
+    <!-- Tontines -->
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="p-3 bg-white rounded-3 border shadow-sm h-100">
+            <i class="bi bi-people-fill text-primary fs-2 mb-2"></i>
+            <h3 class="fw-bold text-dark mb-0 counter" data-target="{{ stats.total_tontines|default:0 }}">0</h3>
+            <small class="text-muted fw-semibold">Tontines</small>
+        </div>
+    </div>
+
+    <!-- Adhésions -->
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="p-3 bg-white rounded-3 border shadow-sm h-100">
+            <i class="bi bi-person-check-fill text-success fs-2 mb-2"></i>
+            <h3 class="fw-bold text-dark mb-0 counter" data-target="{{ stats.total_memberships|default:0 }}">0</h3>
+            <small class="text-muted fw-semibold">Adhésions</small>
+        </div>
+    </div>
+
+    <!-- Cotisations -->
+<div class="col-6 col-md-4 col-lg-2">
+    <div class="p-3 bg-white rounded-3 border shadow-sm h-100">
+        <i class="bi bi-cash-stack text-warning fs-2 mb-2"></i>
+        <h3 class="fw-bold text-dark mb-0 counter" data-target="{{ stats.total_cotisations_count|default:0 }}">0</h3>
+        <small class="text-muted fw-semibold d-block text-truncate">Cotisations</small>
+        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle small mt-1">
+            Multi-devises (CDF, USD...)
+        </span>
+    </div>
+</div>
+
+<!-- Crédits Accordés -->
+<div class="col-6 col-md-4 col-lg-2">
+    <div class="p-3 bg-white rounded-3 border shadow-sm h-100">
+        <i class="bi bi-bank2 text-info fs-2 mb-2"></i>
+        <h3 class="fw-bold text-dark mb-0 counter" data-target="{{ stats.total_credits_count|default:0 }}">0</h3>
+        <small class="text-muted fw-semibold d-block text-truncate">Crédits Accordés</small>
+        <span class="badge bg-info bg-opacity-10 text-info border border-info-subtle small mt-1">
+            Multi-devises (CDF, USD...)
+        </span>
+    </div>
+</div>
+
+<!-- Villes -->
+    <div class="col-6 col-md-4 col-lg-4">
+        <div class="p-3 bg-white rounded-3 border shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+            <i class="bi bi-geo-alt-fill text-danger fs-2 mb-2"></i>
+            <h3 class="fw-bold text-dark mb-0">
+                <span class="counter" data-target="{{ stats.total_villes|default:0 }}">0</span> Villes
+            </h3>
+            <small class="text-muted fw-semibold">Couverture géographique</small>
+        </div>
+    </div>
+</div>
+
+<!-- Section Fonctionnalités Clés -->
+<div class="mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-dark">Pourquoi choisir la plateforme CSCP ?</h2>
+        <p class="text-muted">Tout ce dont votre groupe a besoin pour fonctionner en toute sérénité.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Carte 1 -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 stat-card p-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-3 p-3 mb-3 fs-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Gestion Multi-Instances</h5>
+                <p class="text-muted mb-0">
+                    Gérez plusieurs tontines séparément tout en conservant une traçabilité rigoureuse de chaque groupe et de chaque membre.
+                </p>
+            </div>
+        </div>
+
+        <!-- Carte 2 -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 stat-card p-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-3 p-3 mb-3 fs-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Cycles & Tournées Clairs</h5>
+                <p class="text-muted mb-0">
+                    Suivez la progression des cycles d'épargne, l'attribution des ordres de tirage et les échéances de cotisations.
+                </p>
+            </div>
+        </div>
+
+        <!-- Carte 3 -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 stat-card p-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-3 p-3 mb-3 fs-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Transparence Totale</h5>
+                <p class="text-muted mb-0">
+                    Historique complet des transactions et réconciliations consultables à tout moment par les membres habilités.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section Appel à l'action / Guide Rapide -->
+<div class="bg-success text-white rounded-3 p-4 p-md-5 mb-4 shadow-sm text-center">
+    <h3 class="fw-bold mb-3">Prêt à moderniser la gestion de votre tontine ?</h3>
+    <p class="lead mb-4 opacity-90">
+        Inscrivez-vous en quelques clics et créez votre premier groupe d'épargne dès aujourd'hui.
+    </p>
+    {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg fw-bold text-success px-4">
+            Commencer maintenant
+        </a>
+    {% else %}
+        <a href="{% url 'tontines:tontines_list' %}" class="btn btn-light btn-lg fw-bold text-success px-4">
+            Voir mes tontines actives
+        </a>
+    {% endif %}
+</div>
+
+<!-- ========================================== -->
+<!-- SCRIPT JS : Animation des compteurs       -->
+<!-- ========================================== -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const counters = document.querySelectorAll('.counter');
+    const speed = 100; // Plus la valeur est faible, plus le décompte est rapide
+
+    counters.forEach(counter => {
+        const updateCount = () => {
+            const target = +counter.getAttribute('data-target');
+            const count = +counter.innerText.replace(/\s/g, ''); // Nettoie les espaces si présents
+            const increment = Math.max(1, Math.ceil(target / speed));
+
+            if (count < target) {
+                counter.innerText = Math.min(count + increment, target);
+                setTimeout(updateCount, 20);
+            } else {
+                // Formate la valeur finale avec des espaces (ex: 1 200)
+                counter.innerText = target.toLocaleString('fr-FR');
+            }
+        };
+
+        updateCount();
+    });
+});
+</script>
+{% endblock %}

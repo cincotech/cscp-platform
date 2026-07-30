@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tontine.nom }} - Détails CSCP{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+
+    <!-- Bouton de retour -->
+    <div class="mb-3">
+        <a href="{% url 'tontines:tontines_list' %}" class="text-decoration-none text-success fw-semibold small">
+            <i class="bi bi-arrow-left me-1"></i> Retour à mes tontines
+        </a>
+    </div>
+
+    <!-- En-tête de la Tontine -->
+    <div class="card border-0 shadow-sm mb-4 bg-success text-white">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-light text-success fw-bold">{{ tontine.code_tontine }}</span>
+                    <span class="badge bg-warning text-dark">{{ tontine.get_statut_display }}</span>
+                </div>
+                <h2 class="fw-bold mb-1">{{ tontine.nom }}</h2>
+                <p class="mb-0 text-white-50">
+                    <i class="bi bi-geo-alt me-1"></i>{{ tontine.ville }} — {{ tontine.description }}
+                </p>
+            </div>
+            <div>
+                <span class="badge bg-white text-dark px-3 py-2 fs-6">
+                    <i class="bi bi-person-badge text-success me-1"></i> Gestionnaire: 
+                    <strong>{{ tontine.gestionnaire.get_full_name|default:tontine.gestionnaire.username }}</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION PAR ONGLETS (TABS) -->
+    <ul class="nav nav-tabs nav-fill mb-4 fw-bold" id="tontineTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active text-success" id="membres-tab" data-bs-toggle="tab" data-bs-target="#membres" type="button" role="tab">
+                <i class="bi bi-people-fill me-1"></i> Membres ({{ adhesions|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link text-success" id="cotisations-tab" data-bs-toggle="tab" data-bs-target="#cotisations" type="button" role="tab">
+                <i class="bi bi-cash-stack me-1"></i> Cotisations
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link text-success" id="demandes-tab" data-bs-toggle="tab" data-bs-target="#demandes" type="button" role="tab">
+                <i class="bi bi-file-earmark-text me-1"></i> Demandes de prêt
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link text-success" id="prets-tab" data-bs-toggle="tab" data-bs-target="#prets" type="button" role="tab">
+                <i class="bi bi-bank me-1"></i> Prêts & Remboursements
+            </button>
+        </li>
+    </ul>
+
+    <!-- CONTENU DES ONGLETS -->
+    <div class="tab-content card border-0 shadow-sm p-4" id="tontineTabContent">
+        
+        <!-- ONGLET 1: MEMBRES -->
+        <div class="tab-pane fade show active" id="membres" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-secondary mb-0">Liste des membres inscrits</h5>
+                {% if tontine.gestionnaire == request.user %}
+                <button class="btn btn-sm btn-success fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                    <i class="bi bi-person-plus-fill me-1"></i> Ajouter un membre
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Membre</th>
+                            <th>Téléphone</th>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in adhesions %}
+                        <tr>
+                            <td class="fw-semibold">
+                                <i class="bi bi-person-circle text-secondary me-2"></i>
+                                {# On essaie item.membre.utilisateur puis item.membre #}
+                                {{ item.membre.utilisateur.get_full_name|default:item.membre.utilisateur.username|default:item.membre.nom|default:item.membre }}
+                            </td>
+                            <td>{{ item.membre.utilisateur.telephone|default:item.membre.telephone|default:"Non renseigné" }}</td>
+                            <td>{{ item.membre.utilisateur.email|default:item.membre.email|default:"Non renseigné" }}</td>
+                            <td>
+                                {% if item.role %}
+                                    <span class="badge bg-info text-dark">{{ item.role }}</span>
+                                {% elif item.membre.utilisateur == tontine.gestionnaire %}
+                                    <span class="badge bg-primary">Gestionnaire</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Membre</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    {{ item.adhesion.get_statut_display|default:item.adhesion.statut|default:"Actif" }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Aucun membre inscrit dans cette tontine.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ONGLET 2: COTISATIONS -->
+        <div class="tab-pane fade" id="cotisations" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-secondary mb-0">Historique des Cotisations</h5>
+                <button class="btn btn-sm btn-success">
+                    <i class="bi bi-plus-circle me-1"></i> Enregistrer une cotisation
+                </button>
+            </div>
+            <div class="alert alert-info border-0 shadow-sm">
+                <i class="bi bi-info-circle me-1"></i> Module de suivi des cotisations par tour de rôle.
+            </div>
+        </div>
+
+        <!-- ONGLET 3: DEMANDES DE PRÊT -->
+        <div class="tab-pane fade" id="demandes" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-secondary mb-0">Demandes de prêt en attente</h5>
+                <button class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-file-plus me-1"></i> Faire une demande
+                </button>
+            </div>
+            <p class="text-muted text-center py-3">Aucune demande de prêt en attente pour le moment.</p>
+        </div>
+
+        <!-- ONGLET 4: PRÊTS & REMBOURSEMENTS -->
+        <div class="tab-pane fade" id="prets" role="tabpanel">
+            <h5 class="fw-bold text-secondary mb-3">Prêts en cours & Suivi des remboursements</h5>
+            <p class="text-muted text-center py-3">Aucun prêt actif dans cette tontine.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL D'AJOUT DE MEMBRE -->
+{% if tontine.gestionnaire == request.user %}
+<div class="modal fade" id="addMemberModal" tabindex="-1" aria-labelledby="addMemberModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="addMemberModalLabel">
+                    <i class="bi bi-person-plus-fill me-2"></i>Ajouter un membre à {{ tontine.nom }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-4">
+                
+                <ul class="nav nav-pills nav-justified mb-3" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold" id="exist-tab" data-bs-toggle="pill" data-bs-target="#exist-user" type="button" role="tab">
+                            <i class="bi bi-search me-1"></i> Compte existant
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="new-tab" data-bs-toggle="pill" data-bs-target="#new-user" type="button" role="tab">
+                            <i class="bi bi-person-plus me-1"></i> Nouveau membre
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content pt-2" id="pills-tabContent">
+                    
+                    <!-- ONGLET 1 : Utilisateur déjà inscrit -->
+                    <div class="tab-pane fade show active" id="exist-user" role="tabpanel">
+                        <form action="{% url 'tontines:ajouter_membre_existant' tontine.id %}" method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Sélectionner un utilisateur :</label>
+                                <select name="user_id" class="form-select" required>
+                                    <option value="" selected disabled>Choisir dans la liste...</option>
+                                    {% for u in utilisateurs_existants %}
+                                        <option value="{{ u.id }}">
+                                            {{ u.get_full_name|default:u.username }} 
+                                            {% if u.telephone %}({{ u.telephone }}){% endif %}
+                                        </option>
+                                    {% empty %}
+                                        <option disabled>Aucun utilisateur disponible</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-success fw-bold px-4">
+                                    <i class="bi bi-check-lg me-1"></i> Ajouter à la tontine
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ONGLET 2 : Créer un nouvel utilisateur -->
+                    <div class="tab-pane fade" id="new-user" role="tabpanel">
+                        <form action="{% url 'tontines:creer_et_ajouter_membre' tontine.id %}" method="post">
+                            {% csrf_token %}
+                            <div class="mb-2">
+                                <label class="form-label text-muted small fw-bold">Nom d'utilisateur (Identifiant)</label>
+                                <input type="text" name="username" class="form-control" placeholder="ex: jean_dupont" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label text-muted small fw-bold">Prénom</label>
+                                    <input type="text" name="first_name" class="form-control" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-muted small fw-bold">Nom</label>
+                                    <input type="text" name="last_name" class="form-control" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <label class="form-label text-muted small fw-bold">Adresse Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="exemple@email.com">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Numéro de téléphone</label>
+                                <input type="text" name="telephone" class="form-control" placeholder="+257 ...">
+                            </div>
+
+                            <div class="alert alert-info py-2 small">
+                                <i class="bi bi-info-circle me-1"></i> Le mot de passe temporaire sera : <code>Password123!</code>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-success fw-bold px-4">
+                                    <i class="bi bi-check-lg me-1"></i> Créer et ajouter
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

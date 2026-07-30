@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Tableau de bord - CSCP
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container">
+
+
+    <h2 class="mb-4">
+        <i class="bi bi-speedometer2"></i>
+        Tableau de bord CSCP
+    </h2>
+
+
+    <div class="row">
+
+
+        <!-- Nombre de tontines -->
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-people fs-1 text-primary"></i>
+
+                    <h5 class="card-title mt-3">
+                        Tontines
+                    </h5>
+
+
+                    <h2>
+
+                        {{ nb_tontines }}
+                    </h2>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+
+        <!-- Membres -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-person-lines-fill fs-1 text-success"></i>
+
+
+                    <h5 class="card-title mt-3">
+                        Membres
+                    </h5>
+
+
+                    <h2>
+                        {{ nb_membres }}
+                    </h2>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+
+
+        <!-- Cotisations -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+
+                <div class="card-body text-center">
+
+
+                    <i class="bi bi-cash-stack fs-1 text-warning"></i>
+
+
+                    <h5 class="card-title mt-3">
+                        Cotisations
+                    </h5>
+
+
+                    <h2>
+                        {{ nb_cotisations }}
+                    </h2>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <!-- Crédits -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+
+                <div class="card-body text-center">
+
+
+                    <i class="bi bi-bank fs-1 text-danger"></i>
+
+
+                    <h5 class="card-title mt-3">
+                        Crédits
+                    </h5>
+
+
+                    <h2>
+                        {{ nb_credits }}
+                    </h2>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}
