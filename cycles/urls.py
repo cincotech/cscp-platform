@@ -32,5 +32,17 @@ urlpatterns=[
     views.configure_roles,
     name="configure_roles",
 ),
+    
+    path(
+        "validate/<int:cycle_id>/",
+        views.valider_cycle,
+        name="valider_cycle",
+    ),
+
+    path(
+        "start/<int:cycle_id>/",
+        views.demarrer_cycle,
+        name="demarrer_cycle",
+    ),
 
 ]

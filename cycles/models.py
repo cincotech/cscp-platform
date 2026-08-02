@@ -56,6 +56,21 @@ class Cycle(models.Model):
         decimal_places=2,
         default=5
     )
+    
+    valide = models.BooleanField(
+        default=False,
+        verbose_name="Cycle validé"
+    )
+
+    date_validation = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    date_demarrage = models.DateTimeField(
+        null=True,
+        blank=True
+    )
 
     created_at = models.DateTimeField(
         auto_now_add=True
@@ -72,14 +87,12 @@ class Cycle(models.Model):
         ]
 
     def clean(self):
-
         if self.date_fin_prevue <= self.date_debut:
             raise ValidationError(
                 "La date de fin doit être postérieure à la date de début."
             )
 
         if self.statut == self.StatutCycle.EN_COURS:
-
             existe = Cycle.objects.filter(
                 tontine=self.tontine,
                 statut=self.StatutCycle.EN_COURS
@@ -87,8 +100,24 @@ class Cycle(models.Model):
 
             if existe.exists():
                 raise ValidationError(
-                    "Cette tontine possède déjà un cycle en cours."
+                        "Cette tontine possède déjà un cycle en cours."
                 )
+        
+        if self.pk:
+            ancien = Cycle.objects.get(pk=self.pk)
+            if ancien.valide:
+                champs = [
+                    "date_debut",
+                    "date_fin_prevue",
+                    "valeur_part",
+                    "taux_interet_pret"
+                ]
+
+                for champ in champs:
+                    if getattr(ancien, champ) != getattr(self, champ):
+                        raise ValidationError(
+                            "Cycle déjà validé."
+                        )
 
     def save(self, *args, **kwargs):
 
@@ -206,6 +235,10 @@ class AffectationRole(models.Model):
             raise ValidationError(
                 "Impossible d'affecter un rôle dans un cycle clôturé."
             )
+        if self.cycle.valide:
+            raise ValidationError(
+                "Les rôles ne peuvent plus être modifiés."
+        )
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -254,6 +287,8 @@ class EngagementMembreCycle(models.Model):
     date_engagement = models.DateField(
         default=timezone.now
     )
+    
+    
 
     class Meta:
         verbose_name = "Engagement membre"
@@ -287,6 +322,10 @@ class EngagementMembreCycle(models.Model):
             raise ValidationError(
                 "Le nombre de parts doit être supérieur à zéro."
             )
+        if self.cycle.valide:
+            raise ValidationError(
+                "Ce cycle est déjà validé."
+        )
 
     def save(self, *args, **kwargs):
 

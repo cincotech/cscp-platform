@@ -1,6 +1,7 @@
 from itertools import cycle
-
+from django.contrib import messages
 from django.http import request
+from django.utils import timezone
 from django.shortcuts import (
     render,
     redirect,
@@ -16,8 +17,6 @@ from tontines.models import Tontine
 from adhesions.models import Adhesion
 
 from .forms import CycleForm
-
-
 
 from .models import (
     Cycle,
@@ -299,4 +298,120 @@ def configure_roles(request, cycle_id):
             "membres": membres,
             "roles": AffectationRole.RoleCycle.choices,
         },
+    )
+
+@login_required
+def valider_cycle(request, cycle_id):
+
+    cycle = get_object_or_404(
+        Cycle,
+        id=cycle_id
+    )
+
+    if cycle.valide:
+        messages.warning(
+            request,
+            "Cycle déjà validé."
+        )
+
+        return redirect(
+            "tontines:detail_tontine",
+            cycle.tontine.id
+        )
+
+    nb_membres = cycle.engagements.count()
+
+    if nb_membres == 0:
+
+        messages.error(
+            request,
+            "Aucun engagement."
+        )
+
+        return redirect(
+            "cycles:configure_cycle",
+            cycle.id
+        )
+
+    president = cycle.affectations_roles.filter(
+        role=AffectationRole.RoleCycle.PRESIDENT
+    ).exists()
+
+    if not president:
+
+        messages.error(
+            request,
+            "Aucun président."
+        )
+
+        return redirect(
+            "cycles:configure_roles",
+            cycle.id
+        )
+
+    caissier = cycle.affectations_roles.filter(
+        role=AffectationRole.RoleCycle.CAISSIER
+    ).exists()
+
+    if not caissier:
+
+        messages.error(
+            request,
+            "Aucun caissier."
+        )
+
+        return redirect(
+            "cycles:configure_roles",
+            cycle.id
+        )
+
+    cycle.valide = True
+    cycle.date_validation = timezone.now()
+
+    cycle.save()
+
+    messages.success(
+        request,
+        "Cycle validé avec succès."
+    )
+
+    return redirect(
+        "tontines:detail_tontine",
+        cycle.tontine.id
+    )
+    
+@login_required
+def demarrer_cycle(request, cycle_id):
+
+    cycle = get_object_or_404(
+        Cycle,
+        id=cycle_id
+    )
+
+    if not cycle.valide:
+
+        messages.error(
+            request,
+            "Le cycle doit être validé."
+        )
+
+        return redirect(
+            "tontines:detail_tontine",
+            cycle.tontine.id
+        )
+
+    cycle.statut = Cycle.StatutCycle.EN_COURS
+
+    cycle.date_demarrage = timezone.now()
+
+    cycle.save()
+
+    messages.success(
+        request,
+        "Le cycle est maintenant en cours."
+    )
+
+    return redirect(
+        "tontines:detail_tontine",
+        cycle.tontine.id
     )
