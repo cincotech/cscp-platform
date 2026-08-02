@@ -1,124 +1,318 @@
-from accounts.models import Membre, Role
-from django.core.exceptions import ValidationError
 from django.db import models
-from tontines.models import Tontine
+from django.core.exceptions import ValidationError
+from django.utils import timezone
 
+from accounts.models import Membre
+from tontines.models import Tontine
+from adhesions.models import Adhesion
+
+from decimal import Decimal
 
 class Cycle(models.Model):
+
     class StatutCycle(models.TextChoices):
-        PLANIFIE = 'PLANIFIE', 'Planifié'
-        EN_COURS = 'EN_COURS', 'En cours'
-        CLOTURE = 'CLOTURE', 'Clôturé'
+        PLANIFIE = "PLANIFIE", "Planifié"
+        EN_COURS = "EN_COURS", "En cours"
+        CLOTURE = "CLOTURE", "Clôturé"
 
     tontine = models.ForeignKey(
-        Tontine, on_delete=models.CASCADE, related_name='cycles'
-    )
-    numero_cycle = models.PositiveIntegerField(verbose_name='Numéro du cycle')
-    nom = models.CharField(
-        max_length=100,
-        blank=True,
-        verbose_name='Nom du cycle',
-        help_text='Ex: Cycle Annuel 2026',
+        Tontine,
+        on_delete=models.CASCADE,
+        related_name="cycles"
     )
 
-    date_debut = models.DateField(verbose_name='Date de début')
-    date_fin_prevue = models.DateField(verbose_name='Date de fin prévue')
+    numero_cycle = models.PositiveIntegerField(
+        verbose_name="Numéro du cycle"
+    )
+
+    nom = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    date_debut = models.DateField()
+
+    date_fin_prevue = models.DateField()
+
     date_fin_effective = models.DateField(
-        null=True, blank=True, verbose_name='Date de clôture réelle'
+        null=True,
+        blank=True
     )
 
     statut = models.CharField(
         max_length=20,
         choices=StatutCycle.choices,
-        default=StatutCycle.PLANIFIE,
-        verbose_name='Statut',
+        default=StatutCycle.PLANIFIE
     )
 
     valeur_part = models.DecimalField(
         max_digits=12,
         decimal_places=2,
-        default=5000,
-        verbose_name="Valeur d'une part (FBU)",
+        default=5000
     )
+
     taux_interet_pret = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        default=5.0,
-        verbose_name="Taux d'intérêt (%)",
+        default=5
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
-        verbose_name = 'Cycle'
-        verbose_name_plural = 'Cycles'
-        ordering = ['-numero_cycle']
-        unique_together = ('tontine', 'numero_cycle')
+        ordering = ["-numero_cycle"]
 
-    def __str__(self):
-        return f'{self.tontine.nom} - {self.nom or self.numero_cycle}'
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tontine", "numero_cycle"],
+                name="unique_cycle_tontine"
+            )
+        ]
 
     def clean(self):
+
+        if self.date_fin_prevue <= self.date_debut:
+            raise ValidationError(
+                "La date de fin doit être postérieure à la date de début."
+            )
+
         if self.statut == self.StatutCycle.EN_COURS:
-            cycles_en_cours = Cycle.objects.filter(
-                tontine=self.tontine, statut=self.StatutCycle.EN_COURS
-            ).exclude(id=self.id)
-            if cycles_en_cours.exists():
+
+            existe = Cycle.objects.filter(
+                tontine=self.tontine,
+                statut=self.StatutCycle.EN_COURS
+            ).exclude(pk=self.pk)
+
+            if existe.exists():
                 raise ValidationError(
-                    'Un cycle est déjà en cours pour cette tontine.'
+                    "Cette tontine possède déjà un cycle en cours."
                 )
 
+    def save(self, *args, **kwargs):
 
-class AffectationRole(models.Model):
-    """Attribue un rôle (Caissier, Agent de crédit...) à un membre pour un cycle donné"""
+        self.full_clean()
 
-    cycle = models.ForeignKey(
-        Cycle, on_delete=models.CASCADE, related_name='affectations_roles'
-    )
-    membre = models.ForeignKey(
-        Membre, on_delete=models.CASCADE, related_name='roles_cycles'
-    )
-    role = models.ForeignKey(
-        Role, on_delete=models.CASCADE, related_name='affectations'
-    )
+        super().save(*args, **kwargs)
 
-    class Meta:
-        unique_together = ('cycle', 'membre', 'role')
-        verbose_name = 'Affectation de rôle'
-        verbose_name_plural = 'Affectations de rôles'
+    def demarrer(self):
+
+        if self.statut != self.StatutCycle.PLANIFIE:
+            raise ValidationError(
+                "Seul un cycle planifié peut être démarré."
+            )
+
+        self.statut = self.StatutCycle.EN_COURS
+        self.save()
+
+    def cloturer(self):
+
+        if self.statut != self.StatutCycle.EN_COURS:
+            raise ValidationError(
+                "Seul un cycle en cours peut être clôturé."
+            )
+
+        self.statut = self.StatutCycle.CLOTURE
+        self.date_fin_effective = timezone.now().date()
+        self.save()
+
+    @property
+    def nombre_membres(self):
+        return self.engagements.count()
+
+    @property
+    def total_parts(self):
+        return (
+            self.engagements.aggregate(
+                total=models.Sum("nombre_parts")
+            )["total"] or 0
+        )
+
+    @property
+    def montant_total_attendu(self):
+        return Decimal(self.total_parts) * self.valeur_part
+
+    @property
+    def est_actif(self):
+        return self.statut == self.StatutCycle.EN_COURS
 
     def __str__(self):
-        return f'{self.membre.utilisateur.get_full_name()} -> {self.role.libelle} ({self.cycle})'
 
+        return (
+            f"{self.tontine.nom} - "
+            f"Cycle {self.numero_cycle}"
+        )    
 
-class EngagementMembreCycle(models.Model):
-    """Stocke l'engagement financier FIXE d'un membre pour toute la durée du cycle"""
+class AffectationRole(models.Model):
+    """
+    Affectation d'un rôle à un membre
+    pendant un cycle donné.
+    """
+
+    class RoleCycle(models.TextChoices):
+        PRESIDENT = "PRESIDENT", "Président"
+        VICE_PRESIDENT = "VICE_PRESIDENT", "Vice-président"
+        SECRETAIRE = "SECRETAIRE", "Secrétaire"
+        CAISSIER = "CAISSIER", "Caissier"
+        CREDIT = "CREDIT", "Responsable crédits"
+        COMMISSAIRE = "COMMISSAIRE", "Commissaire aux comptes"
 
     cycle = models.ForeignKey(
-        Cycle, on_delete=models.CASCADE, related_name='engagements'
+        Cycle,
+        on_delete=models.CASCADE,
+        related_name="affectations_roles"
     )
+
     membre = models.ForeignKey(
-        Membre, on_delete=models.CASCADE, related_name='engagements_cycle'
+        Membre,
+        on_delete=models.CASCADE,
+        related_name="roles_cycles"
     )
-    nombre_parts = models.PositiveIntegerField(
-        default=1, verbose_name='Nombre de parts souscrites'
+
+    role = models.CharField(
+        max_length=30,
+        choices=RoleCycle.choices
     )
-    montant_fixe_engagement = models.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        verbose_name='Montant fixe de cotisation',
+
+    date_affectation = models.DateField(
+        default=timezone.now
     )
 
     class Meta:
-        unique_together = ('cycle', 'membre')
+        verbose_name = "Affectation de rôle"
+        verbose_name_plural = "Affectations de rôles"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cycle", "membre", "role"],
+                name="unique_role_cycle"
+            )
+        ]
+
+    def clean(self):
+
+        if not Adhesion.objects.filter(
+            tontine=self.cycle.tontine,
+            membre=self.membre,
+            statut=Adhesion.Statut.ACTIVE
+        ).exists():
+
+            raise ValidationError(
+                "Ce membre n'est pas actif dans cette tontine."
+            )
+
+        if self.cycle.statut == Cycle.StatutCycle.CLOTURE:
+            raise ValidationError(
+                "Impossible d'affecter un rôle dans un cycle clôturé."
+            )
 
     def save(self, *args, **kwargs):
-        # Calcule et verrouille le montant fixe selon la valeur de la part du cycle
-        if self.cycle and self.cycle.valeur_part:
-            self.montant_fixe_engagement = (
-                self.nombre_parts * self.cycle.valeur_part
-            )
+        self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f'{self.membre.utilisateur.get_full_name()} : {self.montant_fixe_engagement} FBU'
+
+        nom = (
+            self.membre.utilisateur.get_full_name()
+            or self.membre.utilisateur.username
+        )
+
+        return f"{nom} - {self.get_role_display()}"
+    
+
+        
+class EngagementMembreCycle(models.Model):
+    """
+    Engagement financier d'un membre
+    pendant un cycle donné.
+    """
+
+    cycle = models.ForeignKey(
+        Cycle,
+        on_delete=models.CASCADE,
+        related_name="engagements"
+    )
+
+    membre = models.ForeignKey(
+        Membre,
+        on_delete=models.CASCADE,
+        related_name="engagements_cycles"
+    )
+
+    nombre_parts = models.PositiveIntegerField(
+        default=1,
+        verbose_name="Nombre de parts"
+    )
+
+    montant_fixe_engagement = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name="Montant fixe"
+    )
+
+    date_engagement = models.DateField(
+        default=timezone.now
+    )
+
+    class Meta:
+        verbose_name = "Engagement membre"
+        verbose_name_plural = "Engagements membres"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cycle", "membre"],
+                name="unique_engagement_cycle"
+            )
+        ]
+
+    def clean(self):
+
+        if not Adhesion.objects.filter(
+            tontine=self.cycle.tontine,
+            membre=self.membre,
+            statut=Adhesion.Statut.ACTIVE
+        ).exists():
+
+            raise ValidationError(
+                "Ce membre ne possède pas une adhésion active."
+            )
+
+        if self.cycle.statut == Cycle.StatutCycle.CLOTURE:
+            raise ValidationError(
+                "Impossible de modifier un cycle clôturé."
+            )
+
+        if self.nombre_parts < 1:
+            raise ValidationError(
+                "Le nombre de parts doit être supérieur à zéro."
+            )
+
+    def save(self, *args, **kwargs):
+
+        # Calcul automatique du montant
+        self.montant_fixe_engagement = (
+            self.nombre_parts * self.cycle.valeur_part
+        )
+
+        # Validation métier
+        self.full_clean()
+
+        super().save(*args, **kwargs)
+
+    @property
+    def montant_total(self):
+        return self.nombre_parts * self.cycle.valeur_part
+
+    def __str__(self):
+
+        nom = (
+            self.membre.utilisateur.get_full_name()
+            or self.membre.utilisateur.username
+        )
+
+        return (
+            f"{nom} - "
+            f"Cycle {self.cycle.numero_cycle} - "
+            f"{self.nombre_parts} part(s)"
+        )

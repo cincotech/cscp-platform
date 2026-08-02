@@ -1,0 +1,106 @@
+@import url("variables.css");
+
+/***********************
+Boutons
+************************/
+
+.btn-cscp {
+
+    background: var(--cscp-primary);
+
+    color: white;
+
+    border: none;
+
+    border-radius: 8px;
+
+    padding: .7rem 1.4rem;
+
+    font-weight: 600;
+
+}
+
+.btn-cscp:hover {
+
+    background: var(--cscp-primary-dark);
+
+    color: white;
+
+}
+
+/**********************/
+
+.btn-outline-cscp {
+
+    border: 2px solid var(--cscp-primary);
+
+    color: var(--cscp-primary);
+
+}
+
+.btn-outline-cscp:hover {
+
+    background: var(--cscp-primary);
+
+    color: white;
+
+}
+
+/***********************
+Cards
+************************/
+
+.card {
+
+    border: none;
+
+    border-radius: 14px;
+
+    box-shadow: var(--shadow-sm);
+
+    transition: .3s;
+
+}
+
+.card:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow: var(--shadow-md);
+
+}
+
+/**********************/
+
+.stat-card {
+
+    padding: 25px;
+
+    text-align: center;
+
+}
+
+.stat-number {
+
+    font-size: 2.2rem;
+
+    font-weight: 700;
+
+}
+
+/**********************/
+
+.form-control,
+.form-select {
+
+    border-radius: 10px;
+
+}
+
+.form-control:focus {
+
+    border-color: var(--cscp-primary);
+
+    box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .15);
+
+}

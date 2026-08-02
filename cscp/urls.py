@@ -20,7 +20,7 @@ from django.urls import path, include
 from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import views as auth_views
-from tontines.views import  detail_tontine, register  # Adaptez l'import selon l'emplacement de votre vue register
+from tontines.views import  *  # Adaptez l'import selon l'emplacement de votre vue register
 from tontines import views as tontines_views
 
 
@@ -31,14 +31,28 @@ def home_view(request):
 urlpatterns = [
     
     path('admin/', admin.site.urls),
-    path('', tontines_views.home_view, name='home_view'), 
-    path('register/', tontines_views.register, name='register'),
+    path('', tontines_views.home, name='home'), 
+    path(
+        "accounts/",
+        include("accounts.urls")
+    ),
     
-    path('login/', auth_views.LoginView.as_view(
-        redirect_authenticated_user=True
-    ), name='login'), # Django cherche automatiquement 'registration/login.html'
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html"
+        ),
+        name="login"
+    ),
+
+    path(
+        "",
+        include("tontines.urls")
+    ),
     
-    path('tontines/', include('tontines.urls', namespace='tontines')),
-    
+    path(
+    "cycles/",
+    include("cycles.urls")
+),
+
 ]

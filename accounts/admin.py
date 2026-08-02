@@ -1,35 +1,20 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
+from .models import Membre
 
-from .models import Utilisateur
 
-from accounts.models import Membre
-from accounts.models import Role
+@admin.register(Membre)
+class MembreAdmin(admin.ModelAdmin):
 
-# Register your models here.
-admin.site.register(Membre)
-admin.site.register(Role)
-
-@admin.register(Utilisateur)
-class UtilisateurAdmin(UserAdmin):
     list_display = (
-        "username",
-        "first_name",
-        "last_name",
-        "email",
+        "utilisateur",
         "telephone",
-        "is_staff",
+        "sexe",
+        "date_creation"
     )
 
-    fieldsets = UserAdmin.fieldsets + (
-        (
-            "Informations complémentaires",
-            {
-                "fields": (
-                    "telephone",
-                    "photo",
-                    "adresse",
-                )
-            },
-        ),
+    search_fields = (
+        "utilisateur__username",
+        "utilisateur__first_name",
+        "utilisateur__last_name",
+        "telephone"
     )

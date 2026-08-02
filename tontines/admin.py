@@ -4,33 +4,86 @@ from .models import Tontine
 
 @admin.register(Tontine)
 class TontineAdmin(admin.ModelAdmin):
+
     list_display = (
-        "nom", 
-        "code_tontine", 
-        "ville", 
-        "gestionnaire", 
-        "statut", 
-        "get_nombre_membres",
-        "date_creation"
+        "nom",
+        "code_tontine",
+        "ville",
+        "montant_cotisation",
+        "frequence",
+        "nombre_membres",
+        "statut",
+        "date_creation",
     )
-    list_filter = ("statut", "ville", "date_creation")
-    search_fields = ("nom", "code_tontine", "ville", "gestionnaire__username")
-    ordering = ("nom",)
-    readonly_fields = ("code_tontine",)
-    
-    actions = ["activer_tontines", "suspendre_tontines"]
 
-    @admin.display(description="Membres adhésion")
-    def get_nombre_membres(self, obj):
-        # Compte le nombre d'adhésions actives liées à cette tontine
-        return obj.adhesions.filter(statut="ACTIVE").count()
+    list_filter = (
+        "statut",
+        "frequence",
+        "ville",
+        "date_creation",
+    )
 
-    @admin.action(description="Activer les tontines sélectionnées")
-    def activer_tontines(self, request, queryset):
-        count = queryset.update(statut=Tontine.Statut.ACTIVE)
-        self.message_user(request, f"{count} tontine(s) activée(s).")
+    search_fields = (
+        "nom",
+        "code_tontine",
+        "ville",
+        "adresse",
+    )
 
-    @admin.action(description="Suspendre les tontines sélectionnées")
-    def suspendre_tontines(self, request, queryset):
-        count = queryset.update(statut=Tontine.Statut.SUSPENDUE)
-        self.message_user(request, f"{count} tontine(s) suspendue(s).")
+    readonly_fields = (
+        "code_tontine",
+        "date_creation",
+        "nombre_membres",
+    )
+
+    fieldsets = (
+        (
+            "Informations générales",
+            {
+                "fields": (
+                    "nom",
+                    "code_tontine",
+                    "description",
+                    "statut",
+                )
+            },
+        ),
+
+        (
+            "Localisation",
+            {
+                "fields": (
+                    "ville",
+                    "adresse",
+                )
+            },
+        ),
+
+        (
+            "Paramètres financiers",
+            {
+                "fields": (
+                    "montant_cotisation",
+                    "frequence",
+                    "nombre_max_membres",
+                )
+            },
+        ),
+
+        (
+            "Informations système",
+            {
+                "fields": (
+                    "date_creation",
+                    "nombre_membres",
+                )
+            },
+        ),
+    )
+
+
+    def nombre_membres(self, obj):
+        return obj.nombre_membres
+
+
+    nombre_membres.short_description = "Membres actifs"

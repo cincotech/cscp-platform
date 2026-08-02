@@ -1,66 +1,67 @@
 from django.db import models
-from django.contrib.auth.models import AbstractUser
-from django.conf import settings
 
-class Utilisateur(AbstractUser):
-    telephone = models.CharField(
-        max_length=20,
-        blank=True,
-        verbose_name="Numéro de téléphone"
-    )
-    photo = models.ImageField(
-        upload_to="photos_profils/",
-        blank=True,
-        null=True,
-        verbose_name="Photo de profil"
-    )
-    adresse = models.CharField(
-        max_length=200,
-        blank=True,
-        verbose_name="Adresse résidentielle"
-    )
-
-    class Meta:
-        verbose_name = "Utilisateur"
-        verbose_name_plural = "Utilisateurs"
-
-    def __str__(self):
-        full_name = self.get_full_name()
-        return full_name if full_name else self.username
+from django.contrib.auth.models import User
 
 
-class Membre(models.Model): 
-    class Sexe(models.TextChoices): 
-        HOMME = "H", "Homme" 
-        FEMME = "F", "Femme" 
+
+class Membre(models.Model):
+
+    class Sexe(models.TextChoices):
+        MASCULIN = "M", "Masculin"
+        FEMININ = "F", "Féminin"
+
 
     utilisateur = models.OneToOneField(
-        settings.AUTH_USER_MODEL, 
+        User,
         on_delete=models.CASCADE,
-        related_name="profil_membre"  # Facilite l'accès via user.profil_membre
-    ) 
+        related_name="profil"
+    )
+
+
+    telephone = models.CharField(
+        max_length=20,
+        unique=True
+    )
+
+
+    photo = models.ImageField(
+        upload_to="membres/",
+        blank=True,
+        null=True
+    )
+
+
+    adresse = models.CharField(
+        max_length=255,
+        blank=True
+    )
+
+
     date_naissance = models.DateField(
-        blank=True, 
-        null=True,
-        verbose_name="Date de naissance"
-    ) 
+        blank=True,
+        null=True
+    )
+
+
     sexe = models.CharField(
-        max_length=1, 
-        choices=Sexe.choices,
-        default=Sexe.HOMME,
-        verbose_name="Sexe"
-    ) 
-    
+        max_length=1,
+        choices=Sexe.choices
+    )
+
+
+    date_creation = models.DateTimeField(
+        auto_now_add=True
+    )
+
+
     class Meta:
-        verbose_name = "Profil Membre"
-        verbose_name_plural = "Profils Membres"
+        verbose_name = "Membre"
+        verbose_name_plural = "Membres"
 
-    def __str__(self): 
-        nom_complet = self.utilisateur.get_full_name()
-        if nom_complet:
-            return nom_complet
-        return f"Membre: {self.utilisateur.username}"
 
+
+    def __str__(self):
+        return self.utilisateur.get_full_name()
 
 class Role(models.Model):
     class CodeRole(models.TextChoices):

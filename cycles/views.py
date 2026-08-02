@@ -1,61 +1,302 @@
-from django.contrib import messages
+from itertools import cycle
+
+from django.http import request
+from django.shortcuts import (
+    render,
+    redirect,
+    get_object_or_404
+)
+
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect
+from django.db import transaction
+
+
+from accounts.models import Membre
 from tontines.models import Tontine
+from adhesions.models import Adhesion
 
-from .models import Cycle
+from .forms import CycleForm
 
+
+
+from .models import (
+    Cycle,
+    EngagementMembreCycle,
+    AffectationRole
+)
 
 @login_required
-def ouvrir_cycle(request, tontine_id):
-    tontine = get_object_or_404(Tontine, id=tontine_id)
+def create_cycle(request, tontine_id):
 
-    # Sécurité : Seul le gestionnaire de la tontine peut ouvrir un cycle
-    if request.user != tontine.gestionnaire:
-        messages.error(
-            request, 'Action non autorisée. Seul le gestionnaire peut exécuter cette action.'
+
+    tontine = get_object_or_404(
+        Tontine,
+        id=tontine_id
+    )
+
+
+    # Vérifier que l'utilisateur est responsable
+
+    est_responsable = Adhesion.objects.filter(
+
+        tontine=tontine,
+
+        membre=request.user.profil,
+
+        role__in=[
+            Adhesion.Role.PRESIDENT,
+            Adhesion.Role.ADMINISTRATEUR
+        ],
+
+        statut=Adhesion.Statut.ACTIVE
+
+    ).exists()
+
+
+
+    if not est_responsable:
+
+        return redirect(
+            "tontines:detail_tontine",
+            tontine.id
         )
-        return redirect('tontines:detail_tontine', tontine_id=tontine.id)
 
-    if request.method == 'POST':
-        date_debut = request.POST.get('date_debut')
-        date_fin_prevue = request.POST.get('date_fin_prevue')
-        nom = request.POST.get('nom')
-        valeur_part = request.POST.get('valeur_part', 5000)
-        taux_interet = request.POST.get('taux_interet_pret', 5.0)
 
-        # Vérifier si un cycle est déjà actif
-        if Cycle.objects.filter(
-            tontine=tontine, statut=Cycle.StatutCycle.EN_COURS
-        ).exists():
-            messages.error(
-                request,
-                'Un cycle est déjà en cours. Veuillez le clôturer avant d’en ouvrir un autre.',
+
+    if request.method == "POST":
+
+
+        form = CycleForm(
+            request.POST
+        )
+
+
+        if form.is_valid():
+
+
+            cycle = form.save(
+                commit=False
             )
-            return redirect('tontines:detail_tontine', tontine_id=tontine.id)
 
-        dernier_cycle = (
-            Cycle.objects.filter(tontine=tontine)
-            .order_by('-numero_cycle')
-            .first()
-        )
-        prochain_numero = (
-            (dernier_cycle.numero_cycle + 1) if dernier_cycle else 1
+
+            cycle.tontine = tontine
+
+
+            cycle.save()
+
+
+
+            return redirect(
+
+                "tontines:detail_tontine",
+
+                tontine.id
+
+            )
+
+
+
+    else:
+
+
+        # proposer automatiquement le prochain numéro
+
+        dernier_cycle = Cycle.objects.filter(
+
+            tontine=tontine
+
+        ).order_by(
+
+            "-numero_cycle"
+
+        ).first()
+
+
+
+        prochain_numero = 1
+
+
+        if dernier_cycle:
+
+            prochain_numero = (
+                dernier_cycle.numero_cycle + 1
+            )
+
+
+
+        form = CycleForm(
+            initial={
+                "numero_cycle": prochain_numero
+            }
         )
 
-        Cycle.objects.create(
-            tontine=tontine,
-            numero_cycle=prochain_numero,
-            nom=nom or f'Cycle {prochain_numero}',
-            date_debut=date_debut,
-            date_fin_prevue=date_fin_prevue,
-            valeur_part=valeur_part,
-            taux_interet_pret=taux_interet,
-            statut=Cycle.StatutCycle.EN_COURS,
+
+
+
+    return render(
+
+        request,
+
+        "cycles/create.html",
+
+        {
+            "form":form,
+            "tontine":tontine
+        }
+
+    )
+    
+@login_required
+def configure_cycle(request, cycle_id):
+
+    cycle = get_object_or_404(
+        Cycle,
+        id=cycle_id
+    )
+
+    tontine = cycle.tontine
+
+
+    est_responsable = Adhesion.objects.filter(
+        tontine=tontine,
+        membre=request.user.profil,
+        role__in=[
+            Adhesion.Role.PRESIDENT,
+            Adhesion.Role.ADMINISTRATEUR
+        ],
+        statut=Adhesion.Statut.ACTIVE
+    ).exists()
+
+
+    if not est_responsable:
+        return redirect(
+            "tontines:detail_tontine",
+            tontine.id
         )
 
-        messages.success(
-            request, f'Le cycle {prochain_numero} a été ouvert avec succès !'
+
+    membres = Membre.objects.filter(
+        adhesions__tontine=tontine,
+        adhesions__statut=Adhesion.Statut.ACTIVE
+    ).distinct()
+
+
+
+    if request.method == "POST":
+
+        with transaction.atomic():
+
+            for membre in membres:
+
+                nombre_parts = request.POST.get(
+                    f"membre_{membre.id}"
+                )
+
+
+                if nombre_parts:
+
+                    nombre_parts = int(nombre_parts)
+
+
+                    if nombre_parts > 0:
+
+                        EngagementMembreCycle.objects.update_or_create(
+
+                            cycle=cycle,
+
+                            membre=membre,
+
+                            defaults={
+                                "nombre_parts": nombre_parts,
+                                "montant_fixe_engagement":
+                                    nombre_parts * cycle.valeur_part
+                            }
+
+                        )
+
+
+        return redirect(
+            "tontines:detail_tontine",
+            tontine.id
         )
 
-    return redirect('tontines:detail_tontine', tontine_id=tontine.id)
+
+
+    engagements = {
+        e.membre.id: e.nombre_parts
+        for e in cycle.engagements.all()
+    }
+
+
+    return render(
+        request,
+        "cycles/configure.html",
+        {
+            "cycle": cycle,
+            "membres": membres,
+            "engagements": engagements
+        }
+    )
+    
+@login_required
+def configure_roles(request, cycle_id):
+
+    cycle = get_object_or_404(Cycle, pk=cycle_id)
+
+    # seul le président peut attribuer les rôles
+    est_president = Adhesion.objects.filter(
+        tontine=cycle.tontine,
+        membre=request.user.profil,
+        role=Adhesion.Role.PRESIDENT,
+        statut=Adhesion.Statut.ACTIVE,
+    ).exists()
+
+    if not est_president:
+        return redirect("tontines:detail_tontine", cycle.tontine.id)
+
+    membres = Membre.objects.filter(
+        adhesions__tontine=cycle.tontine,
+        adhesions__statut=Adhesion.Statut.ACTIVE
+    ).distinct()
+
+    if request.method == "POST":
+
+        AffectationRole.objects.filter(
+            cycle=cycle
+        ).delete()
+
+        for membre in membres:
+
+            role = request.POST.get(f"role_{membre.id}")
+
+            if role:
+
+                AffectationRole.objects.create(
+                    cycle=cycle,
+                    membre=membre,
+                    role=role
+                )
+
+        return redirect(
+            "tontines:detail_tontine",
+            cycle.tontine.id
+        )
+
+    affectations = {
+        a.membre.id: a.role
+        for a in AffectationRole.objects.filter(cycle=cycle)
+    }
+
+    # valeur utilisée directement dans le template
+    for membre in membres:
+        membre.role_cycle = affectations.get(membre.id, "")
+
+    return render(
+        request,
+        "cycles/roles.html",
+        {
+            "cycle": cycle,
+            "membres": membres,
+            "roles": AffectationRole.RoleCycle.choices,
+        },
+    )

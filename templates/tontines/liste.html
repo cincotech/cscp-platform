@@ -63,17 +63,30 @@
                                 <i class="bi bi-eye me-1"></i> Gérer la tontine
                             </a>
                             
-                            {% if tontine.gestionnaire == request.user %}
+                            {%  if tontine.adhesions.filter == request.user %}
                                 <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addMemberModal{{ tontine.id }}" title="Ajouter un membre">
                                     <i class="bi bi-person-plus-fill"></i>
                                 </button>
                             {% endif %}
                         </div>
 
+
+                        <!-- ---- -->
+                         {% if tontine.est_responsable %}
+<button 
+ type="button" 
+ class="btn btn-sm btn-success"
+ data-bs-toggle="modal"
+ data-bs-target="#addMemberModal{{ tontine.id }}">
+    <i class="bi bi-person-plus-fill"></i>
+</button>
+{% endif %}
+
+
                         <!-- Footer Carte -->
                         <div class="border-top pt-2 mt-auto d-flex justify-content-between align-items-center small text-muted">
                             <div>
-                                {% if tontine.gestionnaire == request.user %}
+                                {%  if tontine.adhesions.filter == request.user %}
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Gestionnaire</span>
                                 {% else %}
                                     <span class="badge bg-info-subtle text-info border border-info-subtle">Membre</span>

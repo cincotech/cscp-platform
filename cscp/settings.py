@@ -36,7 +36,6 @@ USE_THOUSAND_SEPARATOR = True
 
 ALLOWED_HOSTS = []
 
-AUTH_USER_MODEL = "accounts.Utilisateur"
 
 # Application definition
 
@@ -95,13 +94,17 @@ WSGI_APPLICATION = 'cscp.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
+    # 'default': {
+    #     "ENGINE": "django.db.backends.postgresql",
+    #     "NAME": "cscp",
+    #     "USER": "cscp_user",
+    #     "PASSWORD": "root",
+    #     "HOST": "localhost",
+    #     "PORT": "5432",
+    # }
     'default': {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "cscp",
-        "USER": "cscp_user",
-        "PASSWORD": "root",
-        "HOST": "localhost",
-        "PORT": "5432",
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -144,9 +147,9 @@ STATIC_URL = 'static/'
 
 
 # settings.py
-LOGIN_REDIRECT_URL = 'home_view'
-LOGOUT_REDIRECT_URL = 'home_view'
-LOGIN_URL = 'login'
+LLOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

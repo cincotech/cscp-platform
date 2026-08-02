@@ -1,0 +1,43 @@
+:root {
+
+    /* Couleurs principales */
+
+    --cscp-primary: #198754;
+    --cscp-primary-dark: #146c43;
+    --cscp-primary-light: #d1e7dd;
+
+    /* Couleurs secondaires */
+
+    --cscp-secondary: #0d6efd;
+
+    --cscp-warning: #ffc107;
+
+    --cscp-danger: #dc3545;
+
+    --cscp-info: #0dcaf0;
+
+    --cscp-dark: #212529;
+
+    --cscp-light: #f8f9fa;
+
+    --cscp-white: #ffffff;
+
+    --cscp-border: #dee2e6;
+
+    /* Ombres */
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, .05);
+
+    --shadow-md: 0 5px 15px rgba(0, 0, 0, .08);
+
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, .12);
+
+    /* Rayons */
+
+    --radius: 12px;
+
+    /* Police */
+
+    --font-family: 'Poppins', sans-serif;
+
+}
