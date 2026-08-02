@@ -55,7 +55,7 @@ def home(request):
         # Montant total des cotisations
         "total_cotisations_amount":
             Cotisation.objects.aggregate(
-                total=Sum("montant")
+                total=Sum("montant_paye")
             )["total"] or 0,
 
 

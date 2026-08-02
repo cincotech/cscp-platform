@@ -1,10 +1,42 @@
 from django.contrib import admin
-from cotisations.models import Cotisation
 
-# Register your models here.
+from .models import (
+    SeanceCotisation,
+    Cotisation
+)
+
+
+
+@admin.register(SeanceCotisation)
+class SeanceCotisationAdmin(admin.ModelAdmin):
+
+    list_display = (
+
+        "cycle",
+        "numero_seance",
+        "date_seance",
+        "ouverte"
+
+    )
+
+
+
 @admin.register(Cotisation)
 class CotisationAdmin(admin.ModelAdmin):
-    list_display = ( "adhesion", "cycle", "enregistre_par", "type_cotisation", "montant", "date_cotisation","numero_recu")
-    list_filter = ("adhesion","cycle")
-    search_fields = ("adhesion", "date_cotisation")
-    ordering = ("-date_cotisation",)    
+
+    list_display = (
+
+        "membre",
+        "seance",
+        "montant_paye",
+        "statut",
+        "date_paiement"
+
+    )
+
+
+    list_filter = (
+
+        "statut",
+
+    )

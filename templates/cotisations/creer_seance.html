@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Créer une séance de cotisation
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="container my-4">
+
+
+<div class="card shadow-sm">
+
+
+<div class="card-header bg-success text-white">
+
+<h4>
+<i class="bi bi-calendar-plus"></i>
+
+Nouvelle séance de cotisation
+
+</h4>
+
+</div>
+
+
+<div class="card-body">
+
+
+<h5>
+{{ cycle.tontine.nom }}
+</h5>
+
+
+<p>
+Cycle {{ cycle.numero_cycle }}
+</p>
+
+
+
+<form method="post">
+
+{% csrf_token %}
+
+
+{{ form.as_p }}
+
+
+
+<button type="submit"
+class="btn btn-success">
+
+<i class="bi bi-save"></i>
+
+Créer la séance
+
+</button>
+
+
+</form>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+{% endblock %}

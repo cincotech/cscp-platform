@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+
+{% block content %}
+
+
+<div class="container my-4">
+
+
+<h3>
+
+Situation des cotisations
+
+<br>
+
+<small>
+{{ cycle }}
+</small>
+
+</h3>
+
+
+<table class="table table-bordered">
+
+<thead class="table-light">
+
+<tr>
+
+<th>Membre</th>
+
+<th>Parts</th>
+
+<th>Séances</th>
+
+<th>Attendu / séance</th>
+
+<th>Total attendu</th>
+
+<th>Total payé</th>
+
+<th>Reste</th>
+<th>Statut</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+{% for item in membres %}
+
+<tr>
+
+
+<td>
+{{ item.membre.utilisateur.get_full_name }}
+</td>
+
+
+<td>
+{{ item.parts }}
+</td>
+
+
+<td>
+{{ item.nombre_seances }}
+</td>
+
+
+<td>
+{{ item.montant_par_seance }} FBU
+</td>
+
+
+<td class="fw-bold">
+{{ item.attendu }} FBU
+</td>
+
+
+<td class="text-success">
+{{ item.paye }} FBU
+</td>
+
+
+<td class="text-danger">
+{{ item.reste }} FBU
+</td>
+
+<td>
+
+{% if item.statut == "À jour" %}
+
+<span class="badge bg-success">
+{{ item.statut }}
+</span>
+
+
+{% elif item.statut == "Partiel" %}
+
+<span class="badge bg-warning">
+{{ item.statut }}
+</span>
+
+
+{% else %}
+
+<span class="badge bg-danger">
+{{ item.statut }}
+</span>
+
+
+{% endif %}
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</tbody>
+
+</table>
+
+</div>
+
+
+{% endblock %}

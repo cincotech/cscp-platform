@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+
+
+{% block content %}
+
+
+<div class="container my-4">
+
+
+<h3>
+
+Détail séance
+
+</h3>
+
+
+
+<table class="table table-bordered">
+
+
+<tr>
+
+<th>Membre</th>
+
+<th>Montant</th>
+
+</tr>
+
+
+
+{% for c in cotisations %}
+
+
+<tr>
+
+
+<td>
+
+{{ c.membre.utilisateur.get_full_name|default:c.membre.utilisateur.username }}
+
+</td>
+
+
+<td>
+
+{{ c.montant_paye }} FBU
+
+</td>
+<td>
+
+<a href="{% url 'cotisations:recu' c.id %}"
+class="btn btn-success btn-sm">
+
+<i class="bi bi-receipt"></i>
+
+Reçu
+
+</a>
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</table>
+
+
+</div>
+
+
+{% endblock %}

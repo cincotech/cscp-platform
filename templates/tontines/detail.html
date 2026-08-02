@@ -1,143 +1,258 @@
 {% extends "base.html" %}
 
+
 {% block title %}
 {{ tontine.nom }} - Détails CSCP
 {% endblock %}
 
+
+
 {% block content %}
+
 
 <div class="container my-4">
 
-    <!-- Retour -->
-    <div class="mb-3">
-        <a href="{% url 'tontines:tontines_list' %}" class="text-decoration-none text-success fw-semibold">
-            <i class="bi bi-arrow-left"></i>
-            Retour aux tontines
-        </a>
-    </div>
 
-    <!-- Entête -->
-    <div class="card shadow-sm border-0 bg-success text-white mb-4">
-        <div class="card-body">
+<!-- RETOUR -->
 
-            <div class="d-flex justify-content-between align-items-center flex-wrap">
+<div class="mb-3">
 
-                <div>
+<a href="{% url 'tontines:tontines_list' %}"
+class="text-decoration-none text-success fw-semibold">
 
-                    <span class="badge bg-light text-success">
-                        {{ tontine.code_tontine }}
-                    </span>
+<i class="bi bi-arrow-left"></i>
 
-                    <span class="badge bg-warning text-dark">
-                        {{ tontine.get_statut_display }}
-                    </span>
+Retour aux tontines
 
-                    <h2 class="fw-bold mt-3">
-                        {{ tontine.nom }}
-                    </h2>
+</a>
 
-                    <p class="text-white-50 mb-0">
-                        <i class="bi bi-geo-alt"></i>
-                        {{ tontine.ville }}
-                    </p>
-
-                </div>
-
-                <div class="bg-white text-dark rounded p-3">
-
-                    <small class="text-muted">
-                        Responsables
-                    </small>
-
-                    <hr class="my-2">
-
-                    {% for adhesion in adhesions %}
-
-                        {% if adhesion.role == "PRESIDENT" or adhesion.role == "ADMINISTRATEUR" %}
-
-                            <div>
-
-                                <i class="bi bi-person-check text-success"></i>
-
-                                {{ adhesion.membre.utilisateur.get_full_name|default:adhesion.membre.utilisateur.username }}
-
-                            </div>
-
-                        {% endif %}
-
-                    {% empty %}
-
-                        Aucun responsable
-
-                    {% endfor %}
-
-                </div>
-
-            </div>
-
-        </div>
-    </div>
+</div>
 
 
-    <!-- Onglets -->
 
-    <ul class="nav nav-tabs nav-fill mb-4">
 
-        <li class="nav-item">
-            <button class="nav-link active"
-                    data-bs-toggle="tab"
-                    data-bs-target="#membres">
+<!-- HEADER TONTINE -->
 
-                <i class="bi bi-people"></i>
-                Membres ({{ adhesions|length }})
+<div class="card shadow-sm border-0 bg-success text-white mb-4">
 
-            </button>
-        </li>
 
-        <li class="nav-item">
-            <button class="nav-link"
-                    data-bs-toggle="tab"
-                    data-bs-target="#cycles">
+<div class="card-body">
 
-                <i class="bi bi-arrow-repeat"></i>
-                Cycles ({{ cycles|length }})
 
-            </button>
-        </li>
+<div class="d-flex justify-content-between align-items-center flex-wrap">
 
-        <li class="nav-item">
-            <button class="nav-link"
-                    data-bs-toggle="tab"
-                    data-bs-target="#cotisations">
 
-                <i class="bi bi-cash"></i>
-                Cotisations
+<div>
 
-            </button>
-        </li>
 
-        <li class="nav-item">
-            <button class="nav-link"
-                    data-bs-toggle="tab"
-                    data-bs-target="#credits">
+<span class="badge bg-light text-success">
 
-                <i class="bi bi-bank"></i>
-                Crédits
+{{ tontine.code_tontine }}
 
-            </button>
-        </li>
+</span>
 
-    </ul>
+
+<span class="badge bg-warning text-dark">
+
+{{ tontine.get_statut_display }}
+
+</span>
+
+
+
+<h2 class="fw-bold mt-3">
+
+{{ tontine.nom }}
+
+</h2>
+
+
+
+<p class="text-white-50">
+
+<i class="bi bi-geo-alt"></i>
+
+{{ tontine.ville }}
+
+</p>
+
+
+
+</div>
+
+
+
+
+<div class="bg-white text-dark rounded p-3">
+
+
+<h6 class="text-muted">
+
+Responsables
+
+</h6>
+
+
+{% for adhesion in adhesions %}
+
+
+{% if adhesion.role == "PRESIDENT" or adhesion.role == "ADMINISTRATEUR" %}
+
+
+<div>
+
+<i class="bi bi-person-check text-success"></i>
+
+
+{{ adhesion.membre.utilisateur.get_full_name|default:adhesion.membre.utilisateur.username }}
+
+
+</div>
+
+
+{% endif %}
+
+
+{% empty %}
+
+
+Aucun responsable
+
+
+{% endfor %}
+
+
+</div>
+
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<!-- ONGLET -->
+
+
+<ul class="nav nav-tabs nav-fill mb-4">
+
+
+<li class="nav-item">
+
+
+<button class="nav-link active"
+data-bs-toggle="tab"
+data-bs-target="#membres">
+
+
+<i class="bi bi-people"></i>
+
+Membres
+
+({{ adhesions|length }})
+
+
+</button>
+
+
+</li>
+
+
+
+
+<li class="nav-item">
+
+
+<button class="nav-link"
+data-bs-toggle="tab"
+data-bs-target="#cycles">
+
+
+<i class="bi bi-arrow-repeat"></i>
+
+Cycles
+
+({{ cycles|length }})
+
+
+</button>
+
+
+</li>
+
+
+
+
+
+<li class="nav-item">
+
+
+<button class="nav-link"
+data-bs-toggle="tab"
+data-bs-target="#cotisations">
+
+
+<i class="bi bi-cash"></i>
+
+Cotisations
+
+
+</button>
+
+
+</li>
+
+
+
+
+
+<li class="nav-item">
+
+
+<button class="nav-link"
+data-bs-toggle="tab"
+data-bs-target="#credits">
+
+
+<i class="bi bi-bank"></i>
+
+Crédits
+
+
+</button>
+
+
+</li>
+
+
+
+</ul>
+
+
+
+
 
 <div class="tab-content">
 
-<!-- ======================================================= -->
-<!-- MEMBRES -->
-<!-- ======================================================= -->
 
-<div class="tab-pane fade show active" id="membres">
+
+<!-- ================= MEMBRES ================= -->
+
+<div class="tab-pane fade show active"
+id="membres">
+
+
 
 <div class="d-flex justify-content-between mb-3">
+
 
 <h5>
 
@@ -147,49 +262,78 @@ Liste des membres
 
 </h5>
 
+
+
 {% if est_responsable %}
+
 
 <a href="{% url 'tontines:ajouter_membre' tontine.id %}"
 class="btn btn-success">
+
 
 <i class="bi bi-person-plus"></i>
 
 Ajouter un membre
 
+
 </a>
+
 
 {% endif %}
 
+
+
 </div>
+
+
+
+
 
 <table class="table table-hover">
 
+
 <thead class="table-light">
+
 
 <tr>
 
 <th>Membre</th>
+
 <th>Téléphone</th>
+
 <th>Rôle</th>
+
 <th>Statut</th>
 
 </tr>
 
+
 </thead>
+
+
 
 <tbody>
 
+
+
 {% for adhesion in adhesions %}
+
 
 <tr>
 
+
 <td>
+
 
 <i class="bi bi-person-circle"></i>
 
+
 {{ adhesion.membre.utilisateur.get_full_name|default:adhesion.membre.utilisateur.username }}
 
+
 </td>
+
+
 
 <td>
 
@@ -197,7 +341,11 @@ Ajouter un membre
 
 </td>
 
+
+
+
 <td>
+
 
 <span class="badge bg-info">
 
@@ -205,11 +353,17 @@ Ajouter un membre
 
 </span>
 
+
 </td>
+
+
+
 
 <td>
 
+
 {% if adhesion.statut == "ACTIVE" %}
+
 
 <span class="badge bg-success">
 
@@ -217,7 +371,9 @@ Actif
 
 </span>
 
+
 {% else %}
+
 
 <span class="badge bg-secondary">
 
@@ -225,41 +381,61 @@ Actif
 
 </span>
 
+
 {% endif %}
+
 
 </td>
 
+
 </tr>
 
+
+
 {% empty %}
+
 
 <tr>
 
 <td colspan="4"
 class="text-center">
 
-Aucun membre.
+Aucun membre
 
 </td>
 
 </tr>
 
+
 {% endfor %}
+
+
 
 </tbody>
 
+
 </table>
+
+
 
 </div>
 
 
-<!-- ======================================================= -->
-<!-- CYCLES -->
-<!-- ======================================================= -->
 
-<div class="tab-pane fade" id="cycles">
+
+
+
+
+<!-- ================= CYCLES ================= -->
+
+
+<div class="tab-pane fade"
+id="cycles">
+
+
 
 <div class="d-flex justify-content-between mb-3">
+
 
 <h5>
 
@@ -269,45 +445,81 @@ Gestion des cycles
 
 </h5>
 
+
+
+
 {% if est_responsable %}
+
 
 <a href="{% url 'cycles:create_cycle' tontine.id %}"
 class="btn btn-success">
+
 
 <i class="bi bi-plus-circle"></i>
 
 Créer un cycle
 
+
 </a>
+
 
 {% endif %}
 
+
+
 </div>
+
+
+
+
+
+
 
 <table class="table table-hover align-middle">
 
+
 <thead class="table-light">
+
 
 <tr>
 
+
 <th>Cycle</th>
+
 <th>Période</th>
+
 <th>Part</th>
+
 <th>Statut</th>
+
 <th>Membres</th>
+
 <th>Actions</th>
+
 
 </tr>
 
+
 </thead>
+
+
+
+
 
 <tbody>
 
+
+
 {% for cycle in cycles %}
+
+
 
 <tr>
 
+
+
 <td>
+
 
 <strong>
 
@@ -315,35 +527,58 @@ Cycle {{ cycle.numero_cycle }}
 
 </strong>
 
+
 <br>
 
 {{ cycle.nom }}
 
+
 </td>
 
+
+
+
 <td>
+
 
 {{ cycle.date_debut }}
 
 <br>
 
-<small class="text-muted">
+
+<small>
 
 au {{ cycle.date_fin_prevue }}
 
 </small>
 
-</td>
-
-<td>
-
-{{ cycle.valeur_part }} FBU
 
 </td>
 
+
+
+
+
 <td>
+
+
+{{ cycle.valeur_part }}
+
+FBU
+
+
+</td>
+
+
+
+
+
+
+<td>
+
 
 {% if cycle.statut == "PLANIFIE" %}
+
 
 <span class="badge bg-warning text-dark">
 
@@ -351,7 +586,9 @@ Planifié
 
 </span>
 
+
 {% elif cycle.statut == "EN_COURS" %}
+
 
 <span class="badge bg-success">
 
@@ -359,7 +596,9 @@ En cours
 
 </span>
 
+
 {% else %}
+
 
 <span class="badge bg-secondary">
 
@@ -367,23 +606,37 @@ Clôturé
 
 </span>
 
+
 {% endif %}
+
+
 
 {% if cycle.valide %}
 
+
 <br>
+
 
 <span class="badge bg-primary mt-1">
 
-Validé
+Cycle validé
 
 </span>
 
+
 {% endif %}
+
+
 
 </td>
 
+
+
+
+
+
 <td>
+
 
 <span class="badge bg-primary">
 
@@ -391,47 +644,93 @@ Validé
 
 </span>
 
+
 </td>
+
+
+
+
+
+
 
 <td>
 
+
+
 {% if cycle.statut == "PLANIFIE" %}
+
+
+
+{% if not cycle.valide %}
+
+
 
 <a href="{% url 'cycles:configure_cycle' cycle.id %}"
 class="btn btn-sm btn-outline-success mb-1">
 
-Configurer
+
+<i class="bi bi-gear"></i>
+
+Configuration
+
 
 </a>
+
+
+
 
 <a href="{% url 'cycles:configure_roles' cycle.id %}"
 class="btn btn-sm btn-outline-primary mb-1">
 
+
+<i class="bi bi-person-badge"></i>
+
 Rôles
+
 
 </a>
 
-{% if not cycle.valide %}
+
+
 
 <a href="{% url 'cycles:valider_cycle' cycle.id %}"
 class="btn btn-sm btn-success mb-1">
 
+
+<i class="bi bi-check-circle"></i>
+
 Valider
+
 
 </a>
 
+
+
+
 {% else %}
+
+
 
 <a href="{% url 'cycles:demarrer_cycle' cycle.id %}"
 class="btn btn-sm btn-warning">
 
+
+<i class="bi bi-play-circle"></i>
+
 Démarrer
+
 
 </a>
 
+
+
 {% endif %}
 
+
+
 {% elif cycle.statut == "EN_COURS" %}
+
+
 
 <span class="badge bg-success">
 
@@ -439,7 +738,28 @@ Cycle actif
 
 </span>
 
+
+<br>
+
+
+
+
+<a href="{% url 'cotisations:liste_cotisations' cycle.id %}"
+class="btn btn-sm btn-success mt-2">
+
+
+<i class="bi bi-cash-stack"></i>
+
+Cotisations du cycle actif
+
+
+</a>
+
+
+
 {% else %}
+
+
 
 <span class="badge bg-secondary">
 
@@ -447,13 +767,23 @@ Archivé
 
 </span>
 
+
 {% endif %}
+
+
+
 
 </td>
 
+
 </tr>
 
+
+
+
 {% empty %}
+
+
 
 <tr>
 
@@ -466,78 +796,145 @@ Aucun cycle créé.
 
 </tr>
 
+
+
 {% endfor %}
+
+
 
 </tbody>
 
+
 </table>
+
+
 
 </div>
 
 
-<!-- ======================================================= -->
-<!-- COTISATIONS -->
-<!-- ======================================================= -->
 
-<div class="tab-pane fade" id="cotisations">
+
+
+
+
+<!-- ================= COTISATIONS ================= -->
+
+
+<div class="tab-pane fade"
+id="cotisations">
+
 
 <div class="card shadow-sm border-0">
 
+
 <div class="card-body">
+
 
 <h5>
 
 <i class="bi bi-cash-stack"></i>
 
-Gestion des cotisations
+Cotisations
 
 </h5>
 
+
+
+{% if cycle_actif %}
+
+
+
+<a href="{% url 'cotisations:liste' cycle_actif.id %}"
+class="btn btn-success">
+
+
+<i class="bi bi-cash"></i>
+
+Cotisations du cycle actif
+
+
+</a>
+
+
+
+{% else %}
+
+
+
 <p class="text-muted">
 
-Les cotisations seront accessibles dès qu'un cycle sera démarré.
+Aucun cycle actif.
 
 </p>
 
-</div>
+
+{% endif %}
+
+
 
 </div>
 
+
 </div>
 
 
-<!-- ======================================================= -->
-<!-- CREDITS -->
-<!-- ======================================================= -->
+</div>
 
-<div class="tab-pane fade" id="credits">
+
+
+
+
+
+
+
+<!-- ================= CREDITS ================= -->
+
+
+<div class="tab-pane fade"
+id="credits">
+
+
 
 <div class="card shadow-sm border-0">
 
+
 <div class="card-body">
+
 
 <h5>
 
 <i class="bi bi-bank"></i>
 
-Gestion des crédits
+Crédits
 
 </h5>
 
+
 <p class="text-muted">
 
-Les demandes de prêts seront disponibles lorsque le cycle sera en cours.
+Les crédits seront accessibles pendant un cycle actif.
 
 </p>
 
-</div>
 
 </div>
 
-</div>
 
 </div>
 
+
+
 </div>
+
+
+
+
+
+</div>
+
+
+</div>
+
+
 
 {% endblock %}

@@ -54,5 +54,10 @@ urlpatterns = [
     "cycles/",
     include("cycles.urls")
 ),
+    
+    path(
+    "cotisations/",
+    include("cotisations.urls")
+),
 
 ]

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+
+{% block content %}
+
+<div class="container my-4">
+
+
+<div class="card">
+
+
+<div class="card-header bg-success text-white">
+
+<h4>
+Reçu de cotisation
+</h4>
+
+</div>
+
+
+<div class="card-body">
+
+
+<h5>
+N° reçu : {{ recu.numero }}
+</h5>
+
+
+<hr>
+
+
+<p>
+<strong>Tontine :</strong>
+{{ cotisation.seance.cycle.tontine.nom }}
+</p>
+
+
+<p>
+<strong>Membre :</strong>
+{{ cotisation.membre.utilisateur.get_full_name }}
+</p>
+
+
+<p>
+<strong>Montant payé :</strong>
+{{ cotisation.montant_paye }} FBU
+</p>
+
+
+<p>
+<strong>Date :</strong>
+{{ cotisation.seance.date_seance }}
+</p>
+
+
+<p>
+<strong>Cycle :</strong>
+{{ cotisation.seance.cycle.numero_cycle }}
+</p>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+{% endblock %}

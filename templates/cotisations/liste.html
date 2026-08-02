@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Cotisations
+{% endblock %}
+
+
+
+{% block content %}
+
+
+<div class="container my-4">
+
+
+<h3>
+
+<i class="bi bi-cash"></i>
+
+Cotisations - {{ cycle }}
+
+</h3>
+
+
+
+<a href="{% url 'cotisations:creer_seance' cycle.id %}"
+class="btn btn-success mb-3">
+
+<i class="bi bi-plus-circle"></i>
+
+Nouvelle séance
+
+</a>
+
+<a href="{% url 'cotisations:situation' cycle.id %}"
+class="btn btn-primary mb-3">
+
+<i class="bi bi-people"></i>
+
+Situation des membres
+
+</a>
+
+{% for seance,  cotisations in seances_cotisations %}
+
+
+<h5 class="mt-4 text-success">
+
+<i class="bi bi-calendar-event"></i>
+
+Séance {{ seance.numero_seance }}
+
+-
+
+{{ seance.date_seance }}
+
+</h5>
+
+
+
+<table class="table table-hover">
+
+
+<thead class="table-light">
+
+<tr>
+
+<th>Membre</th>
+
+<th>Montant payé</th>
+
+<th>Reçu</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+
+{% for cotisation in cotisations %}
+
+
+<tr>
+
+
+<td>
+
+{{ cotisation.membre.utilisateur.get_full_name|default:cotisation.membre.utilisateur.username }}
+
+</td>
+
+
+<td>
+
+{{ cotisation.montant_paye }} FBU
+
+</td>
+
+
+<td>
+
+<a href="{% url 'cotisations:recu' cotisation.id %}"
+
+class="btn btn-sm btn-outline-success">
+
+<i class="bi bi-receipt"></i>
+
+</a>
+{% if cotisation.recu %}
+
+<span class="badge bg-success">
+Déjà généré
+</span>
+
+{% else %}
+
+<span class="badge bg-warning">
+Non généré
+</span>
+
+{% endif %}
+
+</td>
+
+
+</tr>
+
+
+{% endfor %}
+
+
+
+</tbody>
+
+
+</table>
+
+
+{% empty %}
+
+
+<div class="alert alert-warning">
+
+Aucune cotisation enregistrée.
+
+</div>
+
+
+{% endfor %}
+
+
+
+</div>
+
+
+{% endblock %}
