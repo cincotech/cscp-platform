@@ -4,6 +4,7 @@ db.sqlite3
 # Python
 __pycache__/
 *.pyc
+*.py[cod]
 
 # Environment
 env/
@@ -12,3 +13,6 @@ env/
 # IDE
 .vscode/
 .idea/
+
+# Migrations compilées
+*/migrations/__pycache__/
