@@ -12,6 +12,7 @@ from django.contrib import messages
 from django.db import transaction
 from collections import defaultdict
 
+import cotisations
 from cycles.models import (
     Cycle,
     AffectationRole,
@@ -55,6 +56,8 @@ def est_caissier(user, cycle):
 # ======================================================
 # Liste des cotisations d'un cycle
 # ======================================================
+from collections import OrderedDict
+
 @login_required
 def liste_cotisations(request, cycle_id):
 
@@ -63,44 +66,47 @@ def liste_cotisations(request, cycle_id):
         id=cycle_id
     )
 
-
-    # Les membres actifs peuvent consulter
-    if not est_membre_actif_cycle(
-        request.user,
-        cycle
-    ):
-
+    if not est_membre_actif_cycle(request.user, cycle):
         messages.error(
             request,
             "Vous n'êtes pas membre actif de cette tontine."
         )
+        return redirect("dashboard")
 
-        return redirect(
-            "dashboard"
+    cotisations = (
+        Cotisation.objects.filter(
+            seance__cycle=cycle
         )
-
-
-    cotisations = Cotisation.objects.filter(
-        seance__cycle=cycle
-    ).select_related(
-        "membre",
-        "membre__utilisateur",
-        "seance"
-    ).order_by(
-        "seance__date_seance",
-        "membre__id"
+        .select_related(
+            "membre",
+            "membre__utilisateur",
+            "seance"
+        )
+        .order_by(
+            "seance__numero_seance",
+            "membre__utilisateur__first_name"
+        )
     )
 
+    seances_cotisations = OrderedDict()
+
+    for cotisation in cotisations:
+
+        if cotisation.seance not in seances_cotisations:
+            seances_cotisations[cotisation.seance] = []
+
+        seances_cotisations[cotisation.seance].append(
+            cotisation
+        )
 
     return render(
         request,
         "cotisations/liste.html",
         {
             "cycle": cycle,
-            "cotisations": cotisations
-        }
-    )
-    
+            "seances_cotisations": seances_cotisations.items(),
+        },
+    )        
     
 # ======================================================
 # Création d'une séance de cotisation
